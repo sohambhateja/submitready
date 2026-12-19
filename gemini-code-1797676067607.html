@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubmitReady — Instant Assignment Cover Page & Academic PDF Builder</title>
+  <meta name="description" content="Create university-ready assignment cover pages, formatted lab reports, and APA/MLA/IEEE citations in 60 seconds. Free live editor, instant PDF download." />
+  <meta name="keywords" content="assignment cover page maker, lab report formatter, APA citation generator, university PDF builder, student tool" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SubmitReady — Submission-Ready Assignments in 60 Seconds" />
+  <meta property="og:description" content="Stop fighting Word margins. Build clean university cover pages, formatted reports, and citations directly in your browser." />
+  <meta property="og:image" content="https://placehold.co/1200x630/0f172a/ffffff?text=SubmitReady+%E2%80%94+Assignment+PDF+Builder" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts for Academic & Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Razorpay Checkout SDK (Loaded for live UPI / Card payments in India) -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-academic {
+      font-family: 'Merriweather', Georgia, serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* A4 Preview Paper Sizing */
+    .paper-sheet {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 48px 56px;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Template Themes */
+    .theme-classic .doc-border {
+      border: 3px double #1e293b;
+      padding: 36px;
+      height: 100%;
+    }
+    .theme-classic .doc-accent {
+      color: #0f172a;
+      border-color: #1e293b;
+    }
+
+    .theme-ieee {
+      font-family: 'Inter', sans-serif;
+    }
+    .theme-ieee .doc-border {
+      border-top: 8px solid #1d4ed8;
+      padding-top: 28px;
+    }
+    .theme-ieee .doc-accent {
+      color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .theme-minimal .doc-border {
+      border-left: 4px solid #0f766e;
+      padding-left: 28px;
+    }
+    .theme-minimal .doc-accent {
+      color: #0f766e;
+      border-color: #0f766e;
+    }
+
+    /* Print / PDF Export Engine */
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #preview-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        width: 100% !important;
+      }
+      .paper-sheet {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        padding: 18mm 18mm !important;
+        page-break-after: always;
+      }
+      .paper-sheet:last-child {
+        page-break-after: auto;
+      }
+      .print-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- TOP NAVIGATION -->
+  <header class="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">
+          SR
+        </div>
+        <div>
+          <div class="text-base font-extrabold tracking-tight text-slate-900 leading-none">SubmitReady</div>
+          <div class="text-[11px] font-medium text-slate-500">University PDF Formatter</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="pro-badge" class="hidden rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+          PRO UNLOCKED
+        </span>
+        <button id="open-paywall-btn" class="rounded-lg bg-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition">
+          Remove Watermark — ₹49
+        </button>
+        <button id="download-pdf-btn" class="rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 transition">
+          Export PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- COMPACT HERO -->
+  <section class="no-print border-b border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 mb-3">
+            No Sign-Up Required • Works Offline in Your Browser
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            Turn messy notes into a submission-ready university PDF in 60 seconds.
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-600">
+            Generate clean cover pages, structured lab reports, and APA/MLA/IEEE references instantly. Download free or unlock watermark-free Pro templates for a one-time ₹49 / $2.99.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="load-sample-btn" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+            Load Sample Lab Report
+          </button>
+          <button id="save-draft-btn" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+            Save Draft
+          </button>
+          <button id="reset-form-btn" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition">
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+
+      <!-- LEFT COLUMN: EDITOR PANEL -->
+      <aside class="no-print lg:col-span-5 space-y-4">
+
+        <!-- Saved Drafts Bar -->
+        <div id="drafts-panel" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hidden">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Saved Drafts (Local)</h2>
+            <span id="draft-count" class="text-xs text-slate-400"></span>
+          </div>
+          <div id="drafts-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Template Selector -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">1. Choose Template Style</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-template="classic" class="template-btn rounded-lg border-2 border-slate-900 bg-slate-50 p-2.5 text-left transition">
+              <div class="text-xs font-bold text-slate-900">Classic</div>
+              <div class="text-[11px] text-emerald-600 font-semibold">Free</div>
+            </button>
+            <button data-template="ieee" class="template-btn rounded-lg border border-slate-200 bg-white p-2.5 text-left hover:border-slate-400 transition">
+              <div class="text-xs font-bold text-slate-900 flex items-center justify-between">
+                IEEE <span class="text-[10px]">PRO</span>
+              </div>
+              <div class="text-[11px] text-amber-600 font-semibold">Locked</div>
+            </button>
+            <button data-template="minimal" class="template-btn rounded-lg border border-slate-200 bg-white p-2.5 text-left hover:border-slate-400 transition">
+              <div class="text-xs font-bold text-slate-900 flex items-center justify-between">
+                Minimal <span class="text-[10px]">PRO</span>
+              </div>
+              <div class="text-[11px] text-amber-600 font-semibold">Locked</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cover Page Fields -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Cover Page Details</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">University / College Name</label>
+              <input id="university" type="text" placeholder="e.g., National Institute of Technology" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Department / Faculty</label>
+              <input id="department" type="text" placeholder="e.g., Department of Computer Science" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Assignment / Lab Report Title</label>
+              <input id="title" type="text" placeholder="e.g., Analysis of Sorting Algorithms" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Course Code & Subject</label>
+              <input id="course" type="text" placeholder="CS-301: Data Structures" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Document Type</label>
+              <select id="docType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                <option value="ASSIGNMENT">Assignment</option>
+                <option value="LAB REPORT">Lab Report</option>
+                <option value="TERM PAPER">Term Paper</option>
+                <option value="MINI PROJECT REPORT">Mini Project Report</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Submitted By (Your Name)</label>
+              <input id="studentName" type="text" placeholder="Aarav Sharma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Roll No / Student ID</label>
+              <input id="rollNo" type="text" placeholder="24BCS0142" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Submitted To (Professor)</label>
+              <input id="professor" type="text" placeholder="Dr. R. Verma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Submission Date</label>
+              <input id="submitDate" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            </div>
+          </div>
+
+          <!-- Pro Logo Upload -->
+          <div class="pt-2 border-t border-slate-100">
+            <label class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+              <span>University Logo Upload</span>
+              <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">PRO</span>
+            </label>
+            <input id="logo-upload" type="file" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Content Sections (Page 2)</h2>
+            <span id="word-stats" class="text-[11px] font-medium text-slate-500">0 words • 1 min read</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Objective / Abstract</label>
+            <textarea id="objective" rows="2" placeholder="Briefly describe the goal of this assignment..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Main Answer / Methodology</label>
+            <textarea id="bodyContent" rows="5" placeholder="Paste or type your main content here. Separate paragraphs with a blank line." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Code / Formula Snippet (Optional)</label>
+            <textarea id="codeSnippet" rows="3" placeholder="e.g., def quicksort(arr): ..." class="font-mono-code w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Conclusion / Key Takeaway</label>
+            <textarea id="conclusion" rows="2" placeholder="Summarize your findings..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
+          </div>
+        </div>
+
+        <!-- Auto Citation Engine -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">4. Reference / Citation Builder</h2>
+            <select id="citationStyle" class="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700">
+              <option value="APA">APA 7th</option>
+              <option value="MLA">MLA 9th</option>
+              <option value="IEEE">IEEE</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cit-author" type="text" placeholder="Author (e.g., Cormen, T.)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none" />
+            <input id="cit-year" type="text" placeholder="Year (e.g., 2022)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none" />
+            <input id="cit-title" type="text" placeholder="Title of Book / Paper / Site" class="col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none" />
+            <input id="cit-source" type="text" placeholder="Publisher / Journal / URL" class="col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none" />
+          </div>
+
+          <button id="add-citation-btn" class="w-full rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+            + Add Citation to References
+          </button>
+
+          <ul id="citation-editor-list" class="space-y-1.5 text-xs text-slate-600"></ul>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: LIVE A4 PREVIEW -->
+      <section id="preview-wrapper" class="lg:col-span-7 flex flex-col items-center gap-6 bg-slate-200/70 rounded-2xl p-4 sm:p-6">
+
+        <!-- PAGE 1: COVER PAGE -->
+        <article id="page-1" class="paper-sheet theme-classic font-academic">
+          <div class="doc-border flex flex-col justify-between h-full text-center">
+            <!-- Header -->
+            <div>
+              <img id="preview-logo" src="" alt="University Logo" class="hidden mx-auto mb-5 h-20 w-20 object-contain" />
+              <div id="preview-university" class="text-xl sm:text-2xl font-bold uppercase tracking-wide doc-accent">
+                UNIVERSITY NAME
+              </div>
+              <div id="preview-department" class="mt-2 text-sm sm:text-base font-medium text-slate-600">
+                Department Name
+              </div>
+              <div class="mx-auto mt-6 h-0.5 w-24 bg-slate-800"></div>
+            </div>
+
+            <!-- Title Block -->
+            <div class="my-12">
+              <div id="preview-docType" class="inline-block rounded-full border border-slate-400 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 mb-6">
+                ASSIGNMENT
+              </div>
+              <h2 id="preview-title" class="text-2xl sm:text-4xl font-bold leading-tight text-slate-900">
+                Your Assignment Title Appears Here
+              </h2>
+              <p id="preview-course" class="mt-4 text-base sm:text-lg text-slate-600 font-medium">
+                Course Code & Subject
+              </p>
+            </div>
+
+            <!-- Metadata Footer -->
+            <div class="grid grid-cols-2 gap-6 text-left border-t border-slate-300 pt-6 text-sm">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Submitted By</div>
+                <div id="preview-studentName" class="font-bold text-slate-900">Student Name</div>
+                <div id="preview-rollNo" class="text-slate-600 mt-0.5">Roll No: —</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Submitted To</div>
+                <div id="preview-professor" class="font-bold text-slate-900">Professor Name</div>
+                <div id="preview-submitDate" class="text-slate-600 mt-0.5">Date: —</div>
+              </div>
+            </div>
+
+            <!-- Watermark Footer (Free Tier) -->
+            <div class="watermark-footer mt-6 pt-3 border-t border-dashed border-slate-200 text-[10px] font-sans text-slate-400 text-center">
+              Formatted with <strong class="text-slate-600">SubmitReady</strong> — Instant University PDF Builder
+            </div>
+          </div>
+        </article>
+
+        <!-- PAGE 2: REPORT CONTENT -->
+        <article id="page-2" class="paper-sheet theme-classic font-academic print-break">
+          <div class="doc-border flex flex-col justify-between h-full">
+            <div class="space-y-6 text-sm leading-relaxed text-slate-800">
+              <div class="border-b border-slate-300 pb-3 flex items-center justify-between">
+                <span id="preview-header-title" class="font-bold text-xs uppercase tracking-wider doc-accent">Assignment Title</span>
+                <span id="preview-header-roll" class="text-xs text-slate-500">Roll No</span>
+              </div>
+
+              <div id="sec-objective">
+                <h3 class="text-sm font-bold uppercase tracking-wider doc-accent mb-2">1. Objective / Abstract</h3>
+                <p id="preview-objective" class="text-slate-700 whitespace-pre-line">Your objective or abstract will appear here.</p>
+              </div>
+
+              <div id="sec-body">
+                <h3 class="text-sm font-bold uppercase tracking-wider doc-accent mb-2">2. Discussion & Analysis</h3>
+                <div id="preview-bodyContent" class="text-slate-700 space-y-3 whitespace-pre-line">Paste your main assignment content in the editor on the left.</div>
+              </div>
+
+              <div id="sec-code" class="hidden">
+                <h3 class="text-sm font-bold uppercase tracking-wider doc-accent mb-2">3. Implementation / Formula</h3>
+                <pre id="preview-codeSnippet" class="font-mono-code rounded-lg bg-slate-100 border border-slate-300 p-4 text-xs overflow-x-auto text-slate-800"></pre>
+              </div>
+
+              <div id="sec-conclusion">
+                <h3 class="text-sm font-bold uppercase tracking-wider doc-accent mb-2">4. Conclusion</h3>
+                <p id="preview-conclusion" class="text-slate-700 whitespace-pre-line">Summarize your key takeaway here.</p>
+              </div>
+
+              <div id="sec-references" class="hidden">
+                <h3 class="text-sm font-bold uppercase tracking-wider doc-accent mb-2">References</h3>
+                <ol id="preview-references" class="list-decimal list-inside space-y-1.5 text-xs text-slate-700"></ol>
+              </div>
+            </div>
+
+            <!-- Watermark Footer (Free Tier) -->
+            <div class="watermark-footer mt-8 pt-3 border-t border-dashed border-slate-200 text-[10px] font-sans text-slate-400 text-center">
+              Formatted with <strong class="text-slate-600">SubmitReady</strong> — Upgrade for watermark-free exports
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER & LEGAL LINKS (Required for Payment Gateway Approval) -->
+  <footer class="no-print mt-12 border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        © <span id="year-now"></span> <strong>SubmitReady</strong>. Built for university students worldwide.
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button data-legal="privacy" class="legal-btn hover:text-slate-900 underline">Privacy Policy</button>
+        <button data-legal="terms" class="legal-btn hover:text-slate-900 underline">Terms of Service</button>
+        <button data-legal="refund" class="legal-btn hover:text-slate-900 underline">Refund Policy</button>
+        <a href="mailto:support@yourdomain.com" class="hover:text-slate-900 underline">Contact Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PAYWALL / CHECKOUT MODAL -->
+  <div id="paywall-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl relative">
+      <button id="close-paywall-btn" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+
+      <div class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 mb-3">
+        ONE-TIME UNLOCK • NO SUBSCRIPTION
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-900">Unlock SubmitReady Pro</h3>
+      <p class="mt-1 text-sm text-slate-600">Submit crisp, watermark-free PDFs for every class this semester.</p>
+
+      <ul class="mt-4 space-y-2 text-sm text-slate-700">
+        <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Remove watermark from all PDF pages</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Unlock <strong>IEEE Tech</strong> & <strong>Minimalist</strong> templates</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Upload your custom university/club logo</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Unlimited local drafts saved in your browser</li>
+      </ul>
+
+      <div class="mt-6 space-y-2.5">
+        <button id="pay-razorpay-btn" class="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition">
+          Pay ₹49 via UPI / Cards (Razorpay)
+        </button>
+        <button id="pay-global-btn" class="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-900 hover:bg-slate-50 transition">
+          Pay $2.99 Global (Lemon Squeezy / Stripe)
+        </button>
+      </div>
+
+      <!-- License Key / Demo Unlock -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <label class="block text-xs font-semibold text-slate-500 mb-1.5">Already purchased? Enter unlock code:</label>
+        <div class="flex gap-2">
+          <input id="license-input" type="text" placeholder="e.g., SUBMIT-PRO-2026" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs uppercase focus:border-blue-500 focus:outline-none" />
+          <button id="apply-license-btn" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+            Unlock
+          </button>
+        </div>
+        <p id="license-feedback" class="mt-1.5 text-xs text-slate-500"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL MODAL -->
+  <div id="legal-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl relative max-h-[80vh] overflow-y-auto">
+      <button id="close-legal-btn" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      <h3 id="legal-title" class="text-lg font-extrabold text-slate-900 mb-3">Policy</h3>
+      <div id="legal-body" class="text-sm text-slate-600 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
